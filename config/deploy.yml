@@ -1,0 +1,46 @@
+# Name of your application. Used to uniquely configure containers.
+service: c456-box
+
+registry:
+  server: localhost:5555
+image: my-user/my-app
+builder:
+  arch: amd64
+
+ssh:
+  user: root
+  port: 2222
+  keys:
+    - .box/ssh/id_ed25519
+  config: .box/ssh/config
+
+servers:
+  web:
+    - 127.0.0.1
+
+aliases:
+  shell: app exec --interactive --reuse "bash"
+  traefik-access-log: accessory exec -i --reuse traefik tail -f /var/log/traefik/access.log
+
+accessories:
+  traefik:
+    service: traefik
+    image: traefik:v3.7.6
+    port: 80
+    cmd: --configFile=/etc/traefik/traefik.yml
+    volumes:
+      - '/var/run/docker.sock:/var/run/docker.sock'
+    directories:
+      - logs:/var/log/traefik
+      - etc/traefik/dynamic:/etc/traefik/dynamic
+      - etc/traefik/certs:/etc/traefik/certs
+    files:
+      - files/traefik/traefik.yml:/etc/traefik/traefik.yml
+    labels:
+      traefik.enable: true
+      traefik.http.routers.traefik-dashboard.rule: Host(`dashboard.traefik.localhost`)
+      traefik.http.routers.traefik-dashboard.entrypoints: web
+      traefik.http.routers.traefik-dashboard.service: api@internal
+      traefik.http.routers.traefik-dashboard.priority: 10
+    roles:
+      - web

@@ -1,0 +1,19 @@
+# Simulated remote server for local Kamal development.
+# Runs Docker-in-Docker plus OpenSSH so Kamal can deploy via SSH like a real host.
+FROM docker:27.4-dind
+
+RUN apk update \
+  && apk add --no-cache --upgrade openssh openssh-server bash curl \
+  && ssh-keygen -A \
+  && mkdir -p /root/.ssh \
+  && chmod 700 /root/.ssh \
+  && sed -i 's/#PermitRootLogin.*/PermitRootLogin prohibit-password/' /etc/ssh/sshd_config \
+  && sed -i 's/#PubkeyAuthentication.*/PubkeyAuthentication yes/' /etc/ssh/sshd_config \
+  && sed -i 's/#PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config
+
+COPY docker/box-entrypoint.sh /usr/local/bin/box-entrypoint.sh
+RUN chmod +x /usr/local/bin/box-entrypoint.sh
+
+EXPOSE 22 80 443
+
+ENTRYPOINT ["box-entrypoint.sh"]
