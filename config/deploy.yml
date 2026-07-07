@@ -26,21 +26,28 @@ accessories:
   traefik:
     service: traefik
     image: traefik:v3.7.6
-    port: 80
     cmd: --configFile=/etc/traefik/traefik.yml
     volumes:
-      - '/var/run/docker.sock:/var/run/docker.sock'
+      - '/var/run/docker.sock:/var/run/docker.sock:ro'
     directories:
       - logs:/var/log/traefik
       - etc/traefik/dynamic:/etc/traefik/dynamic
       - etc/traefik/certs:/etc/traefik/certs
     files:
       - files/traefik/traefik.yml:/etc/traefik/traefik.yml
+    roles:
+      - web
+    options:
+      publish:
+        - '80:80'
+        - '443:443'
+      memory: 2048m
+      cpus: 2
     labels:
       traefik.enable: true
       traefik.http.routers.traefik-dashboard.rule: Host(`dashboard.traefik.localhost`)
       traefik.http.routers.traefik-dashboard.entrypoints: web
       traefik.http.routers.traefik-dashboard.service: api@internal
-      traefik.http.routers.traefik-dashboard.priority: 10
-    roles:
-      - web
+      traefik.http.routers.traefik-admin.rule: Host(`traefik`)
+      traefik.http.routers.traefik-admin.entrypoints: admin
+      traefik.http.routers.traefik-admin.service: api@internal

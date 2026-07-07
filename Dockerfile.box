@@ -9,7 +9,8 @@ RUN apk update \
   && chmod 700 /root/.ssh \
   && sed -i 's/#PermitRootLogin.*/PermitRootLogin prohibit-password/' /etc/ssh/sshd_config \
   && sed -i 's/#PubkeyAuthentication.*/PubkeyAuthentication yes/' /etc/ssh/sshd_config \
-  && sed -i 's/#PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config
+  && sed -i 's/#PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config \
+  && sed -i 's/^#\?AllowTcpForwarding.*/AllowTcpForwarding yes/' /etc/ssh/sshd_config
 
 COPY docker/box-entrypoint.sh /usr/local/bin/box-entrypoint.sh
 RUN chmod +x /usr/local/bin/box-entrypoint.sh

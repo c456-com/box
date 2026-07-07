@@ -1,3 +1,6 @@
+global:
+  checkNewVersion: false
+
 api:
   dashboard: true
 
@@ -12,11 +15,15 @@ accessLog:
 entryPoints:
   web:
     address: ':80'
+  secureweb:
+    address: ':443'
+  admin:
+    address: ':8080'
 
 providers:
   docker:
     exposedByDefault: false
     endpoint: unix:///var/run/docker.sock
-    file:
-      directory: /etc/traefik/dynamic
-      watch: true
+  file:
+    directory: /etc/traefik/dynamic
+    watch: true
